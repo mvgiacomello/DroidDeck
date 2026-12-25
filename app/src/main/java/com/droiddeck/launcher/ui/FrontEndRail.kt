@@ -99,6 +99,7 @@ import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onPlaced
 import com.droiddeck.launcher.core.PhantomProcessLimit
 
@@ -117,7 +118,17 @@ internal fun BottomBar(
     val barContext = LocalContext.current
     remember { RailLabels.load(barContext) }
     val iconOnly = !RailLabels.shown
-    Row(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface), verticalAlignment = Alignment.CenterVertically) {
+    val window = androidx.compose.ui.platform.LocalView.current
+    val activity = remember(barContext) {
+        generateSequence(barContext) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
+    }
+    androidx.compose.runtime.DisposableEffect(activity) {
+        onDispose { activity?.let { BuildWatermark.setBottomClearance(it, 0) } }
+    }
+    val clearLabel = Modifier.onGloballyPositioned { bar ->
+        activity?.let { BuildWatermark.setBottomClearance(it, window.rootView.height - bar.positionInWindow().y.toInt()) }
+    }
+    Row(modifier.then(clearLabel).fillMaxWidth().background(MaterialTheme.colorScheme.surface), verticalAlignment = Alignment.CenterVertically) {
         BoxWithConstraints(Modifier.weight(1f)) {
             val itemWidth = (maxWidth / keys.size).coerceIn(56.dp, 88.dp)
             Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).onPlaced { content[0] = it }) {

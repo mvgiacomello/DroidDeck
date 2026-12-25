@@ -118,4 +118,22 @@ class BuildWatermarkSettingTest {
             activity.pause().stop().destroy()
         }
     }
+
+    @Test fun labelStaysAboveABottomBarUntilTheBarIsGone() {
+        BuildWatermark.install(context)
+        val activity = Robolectric.buildActivity(Activity::class.java).setup()
+        try {
+            fun bottom() = (activity.get().window.decorView.findViewWithTag<View>("build-watermark").layoutParams
+                as android.view.ViewGroup.MarginLayoutParams).bottomMargin
+            val corner = bottom()
+            BuildWatermark.setBottomClearance(activity.get(), 114)
+            assertEquals(corner + 114, bottom())
+            BuildWatermark.refresh(context)
+            assertEquals(corner + 114, bottom())
+            BuildWatermark.setBottomClearance(activity.get(), 0)
+            assertEquals(corner, bottom())
+        } finally {
+            activity.pause().stop().destroy()
+        }
+    }
 }

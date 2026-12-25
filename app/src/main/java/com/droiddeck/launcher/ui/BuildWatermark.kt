@@ -30,6 +30,7 @@ import com.droiddeck.launcher.QuestXrActivity
 object BuildWatermark {
     private const val TITLE_LIMIT = 80
     private val activities = WeakHashMap<Activity, Unit>()
+    private val bottomClearances = WeakHashMap<Activity, Int>()
     private val handler by lazy { Handler(Looper.getMainLooper()) }
     private var reservation: JSONObject? = null
     private var expire: Runnable? = null
@@ -123,6 +124,17 @@ object BuildWatermark {
         current.forEach(::update)
     }
 
+    /** Keeps the label above a bottom bar whose top edge is [px] above the bottom of the window. */
+    internal fun setBottomClearance(activity: Activity, px: Int) {
+        val clearance = px.coerceAtLeast(0)
+        if ((bottomClearances[activity] ?: 0) == clearance) return
+        bottomClearances[activity] = clearance
+        val mark = activity.window.decorView.findViewWithTag<View>(TAG) ?: return
+        mark.layoutParams = (mark.layoutParams as FrameLayout.LayoutParams).apply { bottomMargin = margin(activity) + clearance }
+    }
+
+    private fun margin(activity: Activity) = (8 * activity.resources.displayMetrics.density).toInt()
+
     private fun update(activity: Activity) {
         if (activity is QuestXrActivity) return
         val decor = activity.window.decorView as? ViewGroup ?: return
@@ -140,14 +152,14 @@ object BuildWatermark {
         val active = lease?.takeIf { enabled }
         val content = build + listOfNotNull(debugLogs)
         if (content.isEmpty() && active == null) return
-        val margin = (8 * activity.resources.displayMetrics.density).toInt()
+        val margin = margin(activity)
         decor.addView(
             MarkView(activity, content, active).apply { tag = TAG },
             FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM or Gravity.END,
-            ).apply { setMargins(margin, margin, margin, margin) },
+            ).apply { setMargins(margin, margin, margin, margin + (bottomClearances[activity] ?: 0)) },
         )
     }
 
