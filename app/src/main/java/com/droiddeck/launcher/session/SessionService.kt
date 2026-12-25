@@ -3296,7 +3296,7 @@ class SessionService : Service() {
         )
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_session)
-            .setContentTitle(getString(R.string.app_name))
+            .setContentTitle(getString(R.string.nova_app_name))
             .setContentText(getString(
                 when {
                     SessionState.suspended -> R.string.session_notification_paused

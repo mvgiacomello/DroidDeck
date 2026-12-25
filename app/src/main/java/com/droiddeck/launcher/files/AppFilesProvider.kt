@@ -260,7 +260,7 @@ class AppFilesProvider : DocumentsProvider() {
         }
 
         fun titleFor(context: Context): String {
-            val name = context.getString(R.string.app_name)
+            val name = context.getString(R.string.nova_app_name)
             return when (context.packageName) {
                 "com.tencent.ig" -> "$name PUBG"
                 "com.antutu.benchmark.full" -> "$name AnTuTu"
